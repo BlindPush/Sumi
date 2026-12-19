@@ -1,0 +1,591 @@
+/* The tint lives only inside the rounded WebView surface. Leave the HWND unpainted. */
+:root {
+  --ink: #1a3036;
+  --sub: #64767a;
+  --green: #08796f;
+  --pale: #dbf5ec;
+  --line: #93aabe44;
+  --edge: 1px solid #203e501c;
+  --lift: none;
+  background: transparent;
+}
+body,
+#app {
+  background: transparent;
+}
+.shell,
+.shell.lite {
+  isolation: isolate;
+  position: relative;
+  /* geometry::corner_diameter uses the same 9 logical pixels at the OS edge. */
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1px solid #304d602b;
+  background: var(--surface, #fff);
+  box-shadow: none;
+}
+.shell aside {
+  border-right: var(--edge);
+  background: #ffffff31;
+  gap: 6px;
+}
+.brand img,
+.quickmenu img {
+  box-shadow: none;
+  border-radius: 0;
+}
+aside button {
+  border-radius: 8px;
+  color: #4a6275;
+}
+aside button.active,
+.launch-list button.active {
+  background: #eaf6f3;
+  color: #096f65;
+  box-shadow: var(--lift);
+}
+aside button:hover:not(.active):not(:disabled) {
+  background: #ffffff71;
+}
+aside small,
+aside .category {
+  color: #647f8c;
+}
+.status {
+  border-color: #859ea436;
+}
+header,
+.lite header {
+  padding: 4px 7px 0 0;
+  border: none;
+}
+.lite header {
+  height: 44px;
+  gap: 2px !important;
+  padding: 5px 8px 0;
+}
+header button,
+.lite header button {
+  border-radius: 7px;
+  align-self: center;
+  height: 29px;
+  min-height: 29px;
+  color: #546779;
+}
+header button svg.lucide[width='24'] {
+  width: 15px;
+  height: 15px;
+}
+.lite header .quickmenu {
+  padding: 0 6px;
+  gap: 8px;
+}
+.quickmenu img {
+  width: 22px;
+}
+.lite header .mini-model {
+  color: #486561;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 6px;
+}
+.lite header .mini-model::before{
+  display: inline-block;
+  content: "";
+  height: 10px;
+  width: 1px;
+  margin-right: 11px;
+  background: #69858450;
+}
+.model.outline {
+  background: #ffffff85;
+  box-shadow: 0 1px 3px #2a4f7008;
+  border: 1px solid #fff9;
+  border-radius: 20px;
+}
+header em {
+  margin: 8px 4px;
+  background: #54768b35;
+}
+button:not(.primary, .active, .selected, .close, .pref):hover:not(:disabled) {
+  background-color: #ffffffa6;
+  color: #0d5c5f;
+}
+button.primary {
+  border-radius: 7px;
+  color: white;
+  background: #087f72;
+  box-shadow: none;
+}
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(140deg, #099280, #065e57);
+}
+button.outline {
+  border-color: #203e5022;
+  background: #ffffffa6;
+  box-shadow: 0 2px 5px #34577a0a;
+  border-radius: 7px;
+}
+button.outline.active {
+  background: #d0f3e9;
+  border-color: #8ed9c6;
+}
+.shell .tabs {
+  gap: 5px;
+  padding: 4px;
+  min-height: 43px;
+  border-radius: 9px;
+  border: 0;
+  background: #72968e10;
+  box-shadow: none;
+  margin-bottom: 14px;
+}
+.shell .tabs button {
+  height: 33px;
+  min-height: 0;
+  border-radius: 7px;
+  padding: 0 11px;
+  gap: 6px;
+  color: #475f70;
+}
+.shell .tabs button.selected {
+  color: #047e70;
+  background: rgba(255,255,255,.93);
+  box-shadow: none;
+}
+.tabs .selected:after {
+  display: none;
+}
+.lite .tabs {
+  gap: 1px;
+  height: 36px;
+  min-height: 36px;
+  padding: 3px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+.lite .tabs button {
+  height: 28px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 12.5px;
+  gap: 4px;
+}
+.lite .tabs button svg {
+  width: 13px;
+  height: 13px;
+}
+.lite .content {
+  padding: 8px 13px 13px;
+}
+.card,
+.lite .card,
+.item,
+.preferences,
+.shell .empty-shot,
+.dialog,
+.launch-list {
+  border: var(--edge);
+  border-radius: 9px;
+  box-shadow: var(--lift);
+  background: #ffffff94;
+}
+.lite .card,
+.preferences {
+  border-radius: 8px;
+}
+.lite .card {
+  padding: 9px 13px;
+}
+.card.input {
+  background: #ffffffba;
+}
+.card.input:focus-within {
+  border-color: #3187795c;
+  box-shadow: none;
+}
+.card.output {
+  background: #ffffff70;
+}
+.output .empty,
+.scroll > .empty {
+  color: #647e8b;
+}
+.output .empty img {
+  filter: drop-shadow(1px 4px 4px #0c5c4d15);
+}
+.card .row button:not(.primary, .outline) {
+  color: #486677;
+}
+.card .row button:not(.primary, .outline):hover:not(:disabled) {
+  background: #e3f5f2bf;
+}
+.lite .card .row button svg {
+  width: 14px;
+  height: 14px;
+}
+.lite .card .row button svg[width='13'] {
+  width: 12px;
+  height: 12px;
+}
+.lite .card .row .run {
+  border-radius: 9px;
+}
+.input textarea::placeholder,
+.searchcard textarea::placeholder {
+  color: #7d91a0;
+}
+.launch-list,
+.dialog,
+.palette {
+  background: #f6fbffda;
+  backdrop-filter: blur(25px) saturate(155%);
+  box-shadow:
+    0 10px 32px #0b2a4b21,
+    inset 0 1px #fff;
+}
+.launch-shade,
+.veil {
+  background: #0a233a21;
+}
+.launch-list {
+  top: 43px;
+  left: 10px;
+  border-radius: 17px;
+}
+.launch-list button {
+  border-radius: 7px;
+}
+.item,
+.preferences {
+  background: #ffffff7a;
+}
+.settings input:not([type='checkbox']),
+.shell input:not([type='checkbox'], [type='range']),
+.shell .dialog textarea {
+  border: 1px solid #203e5022;
+  background: #ffffffa8;
+  box-shadow: inset 0 1px 4px #223c560c;
+  border-radius: 7px;
+}
+.shell input:focus:not([type='checkbox'], [type='range']) {
+  box-shadow: 0 0 0 1px #138b7b79;
+  background: #ffffffe3;
+}
+.pref + .pref {
+  border-color: #bdcdd65e;
+}
+.shell .toggle {
+  background: #b1c1ce;
+}
+.shell .pref[aria-checked='true'] .toggle {
+  background: #128879;
+}
+.art {
+  background: #ffffffa1;
+  border: var(--edge);
+  box-shadow: var(--lift);
+  padding: 15px;
+  border-radius: 20px;
+}
+.art svg {
+  width: 31px;
+  height: 31px;
+}
+.empty-shot h2 {
+  font-size: 16px;
+}
+.shot.wide {
+  background: var(--surface, #fff);
+  border-radius: 9px;
+}
+.shot .toolbar {
+  display: flex;
+  flex: none;
+  align-self: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 550px;
+  margin: 0 auto 10px;
+  border: var(--edge);
+  box-shadow: var(--lift);
+  border-radius: 9px;
+  background: #ffffff92;
+  padding: 4px 6px;
+}
+.shot .toolbar button,
+.lite .shot .toolbar button {
+  padding: 0;
+  border-radius: 9px;
+  height: 28px;
+  min-height: 28px;
+  width: 31px;
+  color: #425d70;
+}
+.shot .toolbar .lucide,
+.lite .shot .toolbar button svg,
+.shot .exports button svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.85;
+}
+.shot .toolbar .active {
+  background: #d3efe9;
+  color: #006b60 !important;
+  box-shadow: inset 0 0 0 1px #95d2c547;
+}
+.shot .toolbar .split {
+  display: block;
+  height: 14px;
+  width: 1px;
+  background: #acc0ca80;
+  margin: 0 5px;
+}
+.shot .toolbar .palette-toggle {
+  gap: 4px;
+  width: 38px;
+}
+.shot .palette-toggle i {
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  border: 1px solid #13283a1c;
+  box-shadow: 0 0 0 1px white;
+}
+.shot .palette-toggle svg[width='11'] {
+  width: 11px;
+}
+.shot .palette {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  min-height: 37px;
+  height: auto;
+  padding: 4px 12px;
+  border: var(--edge);
+  border-radius: 8px;
+  margin: 0 auto 8px;
+  justify-content: center;
+  font-size: 11px;
+  max-width: 100%;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.palette input {
+  font-size: 12px;
+}
+.shot .palette button {
+  width: 13px;
+  height: 13px;
+}
+.shot .palette .picked {
+  outline: 1px solid #377d74;
+}
+.shot .palette small {
+  font-size: 11px;
+}
+.shot .board {
+  border-radius: 9px;
+  background:
+    radial-gradient(#6b85a128 0.7px, transparent 1px) 0 0/12px 12px,
+    #a4b8ca20;
+  border: 1px solid #fff9;
+  box-shadow: inset 0 1px 5px #2535530b;
+}
+.shot canvas {
+  box-shadow: 0 3px 15px #344c661c;
+}
+.shot canvas.preview-layer {
+  position: absolute;
+  pointer-events: none;
+  box-shadow: none;
+}
+.shot .exports {
+  padding: 9px 1px 0;
+  gap: 4px;
+}
+.shot .exports button {
+  min-height: 29px;
+  height: 29px;
+  padding: 4px 9px;
+  gap: 5px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.pixels {
+  font:
+    11px/1.5 'Segoe UI',
+    sans-serif;
+  color: #516b7d;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 535px) {
+  .shot .toolbar {
+    gap: 0;
+    padding: 3px 4px;
+  }
+  .lite .shot .toolbar button {
+    width: 25px;
+  }
+  .lite .shot .toolbar .palette-toggle {
+    width: 30px;
+  }
+  .shot .toolbar .split {
+    margin: 0 3px;
+  }
+  .lite .shot .exports button {
+    padding: 4px 6px;
+  }
+  .lite .shot .palette {
+    gap: 6px;
+  }
+  .shot .palette input[type='range'] {
+    width: 54px;
+  }
+}
+@media (max-height: 390px) {
+  .lite .card {
+    padding: 5px 9px;
+  }
+  .lite .tabs {
+    margin-bottom: 6px;
+    min-height: 32px;
+    height: 32px;
+  }
+  .lite .tabs button {
+    height: 24px;
+  }
+}
+.shot canvas.typeset {
+  cursor: text;
+}
+.shot .label-editor {
+  position: absolute;
+  transform-origin: left top;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 1px dashed #087d70;
+  outline-offset: 1px;
+  overflow: hidden;
+  user-select: text;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: #6f889421;
+  caret-color: currentColor;
+  text-shadow: 0 0 2px #0003;
+}
+.shot .palette .type-help {
+  color: #45636a;
+}
+
+.shot .palette.type-palette {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.shot .palette .type-help {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 585px) {
+  .shot .palette .type-help span {
+    display: none;
+  }
+}
+
+/* Keep the user's exact window color, with light reading surfaces on dark tints. */
+.shell.deep aside,
+.shell.deep .content,
+.shell.deep .shot.wide {
+  background: #ffffffee;
+}
+.shell.deep .content { border-radius: 8px; }
+.shell.deep header button:not(:hover),
+.shell.deep header .quickmenu:not(:hover) b {
+  color: white;
+  text-shadow: 0 1px 3px #182b3370;
+}
+.shell.deep header em { background: #ffffff68; }
+.appearance {
+  border-top: 1px solid var(--line);
+  padding: 7px 0 11px;
+}
+.appearance .row { gap: 9px; }
+.appearance strong { font-size: 14px; }
+.appearance small { font: 11px Consolas, monospace; letter-spacing: .3px; }
+.appearance .restore {
+  font-size: 12px;
+  color: var(--green);
+  min-height: 26px;
+  padding: 2px 0 2px 8px;
+}
+.appearance .colors { margin-top: 6px; gap: 10px; }
+.appearance .colors button {
+  border: 1px solid #163a4825;
+  width: 23px;
+  height: 23px;
+  min-height: 0;
+  border-radius: 6px;
+  padding: 0;
+  color: #086659;
+}
+.appearance .colors button[aria-pressed='true'] {
+  outline: 1.5px solid #108779;
+  outline-offset: 2px;
+}
+.appearance .colors button:hover { border-color: #068b77; }
+.shell .settings .appearance .custom-color {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0 3px;
+  border: 1px solid #203e5029;
+  border-radius: 6px;
+  gap: 6px;
+  padding: 3px 8px;
+  color: #405c60;
+  background: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+.custom-color i {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #203e5033;
+  border-radius: 3px;
+}
+.shell .settings .custom-color input[type='color'] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.custom-color:focus-within { outline: 2px solid var(--green); }
+.shot .pixel-tools {
+  background: #eaf0f1;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+}
+.shot .pixel-tools button, .lite .shot .pixel-tools button {
+  height: 22px;
+  width: auto;
+  padding: 0 9px;
+  border: 0;
+  font-size: 12px;
+  border-radius: 4px;
+}
+.shot .pixel-tools button[aria-pressed=true] {
+  color: var(--green);
+  background: #fff;
+  box-shadow: 0 1px 3px #29384716;
+}
+.pixel-scale { width: 32px; font-variant-numeric: tabular-nums; }

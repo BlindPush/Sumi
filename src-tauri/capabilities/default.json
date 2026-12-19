@@ -1,0 +1,14 @@
+{
+  "identifier": "desktop",
+  "windows": ["main", "pin-*"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-hide","core:window:allow-show",
+    "core:window:allow-close",
+    "core:window:allow-set-always-on-top"
+  ]
+}
