@@ -1,6 +1,6 @@
-Sumi 0.3.3 | Third-party software notices
+Sumi 0.3.4 | Third-party software notices
 
-Microsoft WebView2Loader.dll (x64) accompanies the GNU build. Microsoft WebView2 SDK terms: https://www.nuget.org/packages/Microsoft.Web.WebView2/
+The Windows x64 MSVC build statically links Microsoft WebView2LoaderStatic.lib. Microsoft WebView2 SDK terms: https://www.nuget.org/packages/Microsoft.Web.WebView2/
 
 Dependency versions and available license texts, including build tools.
 

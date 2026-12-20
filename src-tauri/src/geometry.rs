@@ -3,6 +3,7 @@
 pub struct Bar {
     pub x: i32,
     pub side: i32,
+    pub font_px: i32,
     pub step: i32,
     pub width: i32,
     pub icon: i32,
@@ -32,6 +33,7 @@ impl Bar {
         Bar {
             x,
             side,
+            font_px: (14.0 * scale).round() as i32,
             step,
             width,
             icon,
@@ -62,6 +64,15 @@ pub fn bounds(a: (i32, i32), b: (i32, i32)) -> [i32; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn menu_type_uses_the_monitor_scale_once() {
+        for (scale, expected) in [(1., 14), (1.25, 18), (1.5, 21), (1.75, 25), (2., 28)] {
+            let bar = Bar::at(400, 0, 1920, scale, 7, true);
+            assert_eq!(bar.font_px, expected);
+            assert!(2 * bar.font_px + 8 <= bar.step);
+            assert!(bar.font_px + 8 <= bar.side);
+        }
+    }
     #[test]
     fn edge_alignment() {
         for scale in [1., 1.25, 1.5, 2.] {

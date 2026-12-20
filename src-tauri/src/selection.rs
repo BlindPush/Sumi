@@ -1,6 +1,6 @@
 // A non-activating Win32 button keeps the source application's selection intact.
 // Only mouse button transitions trigger UI Automation. No synthetic copy on selection.
-use crate::geometry::Bar;
+use crate::{geometry::Bar, menu_text::MenuText};
 use std::{
     cell::Cell,
     mem::size_of,
@@ -203,6 +203,7 @@ unsafe fn caption(dc: HDC, mut r: RECT, s: &str, color: u32) {
 }
 // This runs on the selection thread. Reuse the raster until the display DPI changes.
 thread_local! {
+    static TEXT: std::cell::RefCell<Option<MenuText>> = const { std::cell::RefCell::new(None) };
     static TILE: std::cell::RefCell<(i32, Vec<u8>)> = const { std::cell::RefCell::new((0, Vec::new())) };
 }
 fn put_tile(pixels: &mut [u8], bar: Bar) {
@@ -272,7 +273,17 @@ unsafe fn paint_bar(hwnd: HWND, at: Option<POINT>) {
         return;
     }
     let saved = SelectObject(dc, bitmap);
-    if w > h {
+    let drawn = w > h
+        && TEXT.with_borrow_mut(|cache| {
+            if MenuText::draw(cache, dc, bar, &ACTIONS, HOVER.get()).is_ok() {
+                true
+            } else {
+                // Recreate a lost target on the next repaint. Retain a readable GDI fallback.
+                *cache = None;
+                false
+            }
+        });
+    if w > h && !drawn {
         let bounds = RECT {
             left: 0,
             top: 0,
@@ -281,7 +292,7 @@ unsafe fn paint_bar(hwnd: HWND, at: Option<POINT>) {
         };
         fill(dc, bounds, 0xffffff);
         let font = CreateFontW(
-            -((h * 43 + 50) / 100),
+            -bar.font_px,
             0,
             0,
             0,
@@ -292,7 +303,7 @@ unsafe fn paint_bar(hwnd: HWND, at: Option<POINT>) {
             1,
             0,
             0,
-            4,
+            CLEARTYPE_QUALITY as u32,
             0,
             windows_sys::w!("Microsoft YaHei UI"),
         );
@@ -324,10 +335,12 @@ unsafe fn paint_bar(hwnd: HWND, at: Option<POINT>) {
                 SelectObject(dc, prev);
                 DeleteObject(brush);
             }
-            caption(dc, rect, label, if hot { 0x617100 } else { 0x463b26 });
+            caption(dc, rect, label, if hot { 0x515d00 } else { 0x292214 });
         }
         SelectObject(dc, old);
         DeleteObject(font);
+    }
+    if w > h {
         GdiFlush();
     }
     let pixels = std::slice::from_raw_parts_mut(bits.cast::<u8>(), (4 * w * h) as usize);
@@ -409,6 +422,11 @@ unsafe fn subscribe(hwnd: HWND, enable: bool) -> bool {
     RegisterRawInputDevices(&device, 1, size_of::<RAWINPUTDEVICE>() as _) != 0
 }
 unsafe fn worker(app: AppHandle, ready: std::sync::mpsc::SyncSender<Result<(), String>>) {
+    use windows_sys::Win32::UI::HiDpi::{
+        SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+    };
+    // This dedicated thread creates only the selection widget.
+    SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     let init = CoInitializeEx(None, COINIT_MULTITHREADED).is_ok();
     let uia: Option<IUIAutomation> =
         CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).ok();
@@ -616,6 +634,7 @@ unsafe fn worker(app: AppHandle, ready: std::sync::mpsc::SyncSender<Result<(), S
             }
         }
     }
+    TEXT.with_borrow_mut(|cache| *cache = None);
     drop(uia);
     if init {
         CoUninitialize()

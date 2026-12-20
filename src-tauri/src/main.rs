@@ -4,6 +4,7 @@ mod compat;
 mod desktop;
 mod frame;
 mod geometry;
+mod menu_text;
 mod protocol;
 mod region;
 mod selection;

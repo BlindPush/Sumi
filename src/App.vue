@@ -520,7 +520,7 @@ window.addEventListener('keydown', (e) => {
       <button :class="{ active: page === 6 }" @click="go(6)"><Settings2 />设置</button>
       <div class="status row">
         <i class="dot" :class="{ warn: !native || needsKey }"></i
-        >{{ !native ? '浏览器预览' : needsKey ? '待配置 API' : '桌面版' }}<small>v0.3.3</small>
+        >{{ !native ? '浏览器预览' : needsKey ? '待配置 API' : '桌面版' }}<small>v0.3.4</small>
       </div>
     </aside>
     <main class="column">

@@ -1,20 +1,21 @@
-# 速墨 Sumi · 0.3.3
+# 速墨 Sumi · 0.3.4
 
 一个 Windows x64 桌面办公助手。Rust 负责原生快捷键、选区、截图、凭据和 HTTP，Tauri 2 提供桌面窗口与托盘，Vue 3 负责编辑与预览。当前版本使用 Win32 和 Windows OCR，暂未适配 macOS、Linux。
 
 <p align="center">
-  <img src="docs/home-standard.png" width="58%" alt="速墨 Sumi 标准模式首页" />
-  <img src="docs/home-lite.png" width="38%" alt="速墨 Sumi 轻量模式小窗" />
+  <img src="docs/home-standard.png" width="58%" alt="速墨 Sumi 标准模式" />
+  <img src="docs/home-lite.png" width="38%" alt="速墨 Sumi 轻量模式" />
 </p>
+
+
 ## 本版改进
 
-- 划词浮标更新为白底青绿色 S，尺寸为 28 个逻辑像素。按显示器缩放比例渲染透明边缘。悬停展开的菜单沿用相同图标。
-- 标准窗口和轻量小窗的圆角从 16 缩小至 9 个逻辑像素。窗口背景默认纯白。进入「设置 → 窗口背景」，选择六种预设颜色或点击「自定义」。颜色即时保存，点击「恢复纯白」可重置，不会修改接口配置。
-- 马赛克支持框选和涂抹。横向、纵向划线或单击也可以打码。滑块单独调节马赛克块大小，默认 18 像素。预览、撤销重做和导出使用同一套原图像素坐标。
+- 划词工具栏改用 DirectWrite 和 ClearType，按当前屏幕缩放比例直接绘制 14 个逻辑像素的中文。深色文字搭配白底，保持 28 个逻辑像素的浮标和原菜单布局。DirectWrite 不可用时使用 GDI 回退。
+- Windows x64 便携版改用 MSVC 目标，静态链接 WebView2 加载器，不再需要单独携带 WebView2Loader.dll。第三方许可说明随 EXE 内嵌在 Windows 资源 RCDATA 101 中，源码包内也有文本副本。
 
 ## 开始使用
 
-解压整个便携包，保留 Sumi.exe 与 WebView2Loader.dll 在同一目录，双击 Sumi.exe。运行环境为 Windows 10/11 x64，需安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。便携包为未签名的测试版，未提供自动更新。关闭主窗口会隐藏到系统托盘，右击图标可彻底退出。
+解压便携包后只需运行 Sumi.exe，无需复制旧版 DLL。运行环境为 Windows 10/11 x64，需安装 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。便携包为未签名的测试版，未提供自动更新。关闭主窗口会隐藏到系统托盘，右击图标可彻底退出。
 
 ### 首次启动与升级
 
@@ -84,10 +85,11 @@ npm run desktop
 退出开发模式后，可执行以下构建命令。
 
 ```powershell
-npm run dist
+rustup target add x86_64-pc-windows-msvc
+npm run portable
 ```
 
-默认 MSVC 构建输出在 src-tauri/target/release/sumi.exe。也可执行 npm run tauri -- build 生成 NSIS 安装包，可能需要另外下载打包工具。本次已提供的便携包由 x86_64-pc-windows-gnu 交叉编译，需随附 WebView2Loader.dll。开发时 npm run dev 仅预览浏览器界面，原生能力需要桌面进程。
+便携版构建输出在 src-tauri/target/x86_64-pc-windows-msvc/release/sumi.exe。也可执行 npm run tauri -- build 生成 NSIS 安装包，可能需要另外下载打包工具。本次发布使用 x86_64-pc-windows-msvc 交叉编译。此版本的 webview2-com-sys 在 GNU 目标下仍会动态链接加载器。开发时 npm run dev 仅预览浏览器界面，原生能力需要桌面进程。
 
 ### 主要文件
 
@@ -98,6 +100,7 @@ npm run dist
 - src-tauri/src/frame.rs 关闭原生阴影并按当前屏幕缩放比例裁剪窗口
 - src-tauri/src/main.rs 处理启动、单实例和托盘
 - src-tauri/src/desktop.rs 处理划词、剪贴板、替换和搜索
+- src-tauri/src/menu_text.rs 处理浮标展开后的 DirectWrite 排版和文字渲染
 - src-tauri/src/selection.rs 管理鼠标选区识别和不抢焦点的浮钮，compat.rs 识别兼容应用，geometry.rs 计算选区、局部重绘范围和菜单位置
 - src-tauri/src/region.rs 处理桌面框选，shot.rs 负责区域取图、贴图、保存和 OCR
 - src-tauri/src/ai.rs 管理凭据与取消请求，protocol.rs 处理兼容接口与流式数据
@@ -114,10 +117,11 @@ rustc --edition=2021 --test src-tauri/src/compat.rs -o compat-tests.exe
 .\compat-tests.exe
 ```
 
-传输测试通过本地回环地址提供模拟服务，不需要真实密钥。桌面发布前建议在 Windows 上用记事本验证选区替换，用第二个程序占用 Alt+A 验证冲突提示，并在不同缩放比例的显示器上验证截图、OCR、复制和托盘退出。本版已通过交叉编译、12 项前端逻辑测试、4 项接口测试、5 项几何测试、1 项进程名匹配测试及浏览器模拟交互检查。尚未在真实 Windows 桌面运行，未使用真实计费接口验证，也未实测常驻内存和 CPU。
+传输测试通过本地回环地址提供模拟服务，不需要真实密钥。桌面发布前建议在 Windows 上用记事本验证选区替换，用第二个程序占用 Alt+A 验证冲突提示，并在不同缩放比例的显示器上验证截图、OCR、复制和托盘退出。本版已通过交叉编译、12 项前端逻辑测试、4 项接口测试、6 项几何测试、1 项进程名匹配测试及 EXE 导入表检查。尚未在真实 Windows 桌面运行，未使用真实计费接口验证，也未实测常驻内存和 CPU。
 
 ### Windows 实机检查建议
 
+- 在已安装 WebView2 Runtime 的电脑上把 Sumi.exe 单独放进新文件夹，退出旧版后启动。分别在 100%、125%、150%、175%、200% 的屏幕缩放下划词，检查菜单文字、悬停和点击位置。
 - 选择背景色后重启，确认轻量和标准模式均保留。分别用马赛克框选和涂抹一段文字，验证撤销和重做，复制到画图后对比保存的 PNG。
 - 在深浅两种背景下查看四角，切换轻量与标准模式，再把窗口拖到缩放不同的显示器，检查圆角外是否有灰色方框、阴影或残留色块。
 - 选择截图工具 T，单击图片后用中文输入法选词，按 Shift + 回车换行。在另一位置输入第二条，再按 Esc，导出后应只留下第一条。
